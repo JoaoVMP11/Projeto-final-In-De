@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block corpo %}
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="text-center mb-4">
+          {% block cabecalho %}
+            <i class="bi bi-rocket-takeoff fs-1 text-primary"></i>
+            <h1 class="h4 mt-2">Portal de Onboarding</h1>
+          {% endblock %}
+        </div>
+        {% include "_mensagens.html" %}
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">{% block conteudo %}{% endblock %}</div>
+        </div>
+        {% block rodape %}{% endblock %}
+      </div>
+    </div>
+  </main>
+{% endblock %}

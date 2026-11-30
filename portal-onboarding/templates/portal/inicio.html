@@ -1,0 +1,27 @@
+{% extends "portal/base_portal.html" %}
+{% load interface %}
+{% block conteudo %}
+  <h1 class="h4 mb-1">Olá, {{ user.get_short_name }}!</h1>
+  <p class="text-body-secondary">Estes são os seus processos de onboarding com a {{ organizacao.nome }}.</p>
+  {% for onboarding in onboardings %}
+    <a class="card card-body mb-3 text-decoration-none shadow-sm border-0" href="{% url 'portal:onboarding' organizacao.slug onboarding.pk %}">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">{{ onboarding.tipo_servico.nome }}</div>
+          <div class="small text-body-secondary">Iniciado em {{ onboarding.iniciado_em|date:"d/m/Y" }}</div>
+        </div>
+        <span class="badge {{ onboarding.status|cor_status }}">{{ onboarding.get_status_display }}</span>
+      </div>
+      {% with p=onboarding.progresso %}
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <div class="progress flex-grow-1" role="progressbar" aria-label="Progresso" aria-valuenow="{{ p }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar progress-marca" style="width: {{ p }}%"></div>
+          </div>
+          <span class="small text-body-secondary text-nowrap">{{ p }}%</span>
+        </div>
+      {% endwith %}
+    </a>
+  {% empty %}
+    <div class="alert alert-light">Nenhum onboarding disponível no momento.</div>
+  {% endfor %}
+{% endblock %}

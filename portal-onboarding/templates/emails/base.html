@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-br">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#222;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f7;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#fff;border-radius:8px;overflow:hidden;max-width:560px;">
+        <tr><td style="background:{{ organizacao.cor_primaria }};padding:20px 24px;color:#fff;">
+          {% if logo_url %}<img src="{{ logo_url }}" alt="{{ organizacao.nome }}" style="max-height:40px;background:#fff;border-radius:4px;padding:4px;">
+          {% else %}<strong style="font-size:20px;">{{ organizacao.nome }}</strong>{% endif %}
+        </td></tr>
+        <tr><td style="padding:24px;font-size:15px;line-height:1.5;">
+          {% block conteudo %}{% endblock %}
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;font-size:12px;color:#777;">
+          Você recebeu este e-mail porque é cliente de {{ organizacao.nome }}.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

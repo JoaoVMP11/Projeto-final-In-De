@@ -1,0 +1,25 @@
+{% extends "portal/base_marca.html" %}
+{% block titulo %}{{ organizacao.nome }} — Portal do cliente{% endblock %}
+{% block corpo %}
+  <nav class="navbar navbar-marca shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'portal:inicio' organizacao.slug %}">
+        {% include "portal/_logo.html" %}
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small d-none d-sm-inline"><i class="bi bi-person-circle"></i> {{ user.nome_completo }}</span>
+        <form method="post" action="{% url 'contas:logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-light" type="submit"><i class="bi bi-box-arrow-right"></i> Sair</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4" style="max-width: 860px;">
+    {% include "_mensagens.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="text-center text-body-secondary small pb-4">
+    Portal de onboarding de {{ organizacao.nome }}
+  </footer>
+{% endblock %}

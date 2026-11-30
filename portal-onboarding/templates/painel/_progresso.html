@@ -1,0 +1,6 @@
+{% with p=onboarding.progresso %}
+  <div class="progress" style="height: .8rem; min-width: 120px;" role="progressbar" aria-label="Progresso" aria-valuenow="{{ p }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar" style="width: {{ p }}%"></div>
+  </div>
+  <div class="small text-body-secondary">{{ p }}%</div>
+{% endwith %}

@@ -1,0 +1,11 @@
+{% autoescape off %}Olá, {{ cliente.nome }}!
+
+A {{ organizacao.nome }} preparou um portal para organizar o início do seu projeto.
+Lá você vai encontrar um checklist com tudo o que precisamos: envio de arquivos, formulários e contrato.
+
+Crie seu acesso: {{ link }}
+
+Este convite é válido até {{ convite.expira_em|date:"d/m/Y" }}.
+
+{{ organizacao.nome }}
+{% endautoescape %}

@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ cliente.nome }}!
+
+{% if regra.gatilho == "PRAZO_PROXIMO" %}Algumas etapas do seu onboarding com a {{ organizacao.nome }} estão com o prazo chegando:{% elif regra.gatilho == "PRAZO_VENCIDO" %}Algumas etapas do seu onboarding com a {{ organizacao.nome }} passaram do prazo:{% else %}Ainda faltam algumas etapas do seu onboarding com a {{ organizacao.nome }}:{% endif %}
+{% for tarefa in tarefas %}
+- {{ tarefa.titulo }}{% if tarefa.prazo %} (prazo {{ tarefa.prazo|date:"d/m/Y" }}){% endif %}{% endfor %}
+
+Abra seu checklist: {{ link }}
+
+{{ organizacao.nome }}
+{% endautoescape %}

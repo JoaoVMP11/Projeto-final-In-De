@@ -1,0 +1,72 @@
+{% extends "portal/base_portal.html" %}
+{% load interface %}
+{% block conteudo %}
+  <a class="small" href="{% url 'portal:onboarding' organizacao.slug onboarding.pk %}"><i class="bi bi-arrow-left"></i> Voltar ao checklist</a>
+
+  <div class="card shadow-sm border-0 mt-3">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start">
+        <h1 class="h4"><i class="bi {{ tarefa.tipo|icone_tipo }}"></i> {{ tarefa.titulo }}</h1>
+        <span class="badge {{ tarefa.status|cor_status }}">{{ tarefa.get_status_display }}</span>
+      </div>
+      {% if tarefa.prazo and not tarefa.concluida %}
+        <p class="small {% if tarefa.esta_atrasada %}text-danger{% else %}text-body-secondary{% endif %}">
+          <i class="bi bi-calendar-event"></i> Prazo: {{ tarefa.prazo|date:"d/m/Y" }}
+        </p>
+      {% endif %}
+      {% if tarefa.descricao %}<p>{{ tarefa.descricao|linebreaksbr }}</p>{% endif %}
+      <hr>
+
+      {% if tarefa.tipo == "UPLOAD" %}
+        <div id="area-arquivos">{% include "portal/_arquivos.html" %}</div>
+
+      {% elif tarefa.tipo == "FORMULARIO" %}
+        {% if resposta %}
+          <div class="alert alert-success"><i class="bi bi-check-circle"></i> Formulário enviado em {{ resposta.enviado_em|date:"d/m/Y H:i" }}.</div>
+          <dl>
+            {% for rotulo, valor in resposta.dados.items %}
+              <dt>{{ rotulo }}</dt><dd>{{ valor|valor_resposta }}</dd>
+            {% endfor %}
+          </dl>
+        {% elif form %}
+          {% if tarefa.formulario.descricao %}<p class="text-body-secondary">{{ tarefa.formulario.descricao }}</p>{% endif %}
+          <form method="post" action="{% url 'portal:responder' organizacao.slug tarefa.pk %}" novalidate>
+            {% csrf_token %}
+            {% include "_form_campos.html" %}
+            <button class="btn btn-marca" type="submit"><i class="bi bi-send"></i> Enviar respostas</button>
+          </form>
+        {% endif %}
+
+      {% elif tarefa.tipo == "CONTRATO" %}
+        {% if contrato %}
+          <div class="contrato-texto border rounded p-3 mb-3">{{ contrato.conteudo_renderizado|linebreaks }}</div>
+          <p class="small text-body-secondary mb-3">Código de verificação (SHA-256): <code>{{ contrato.hash_sha256 }}</code></p>
+          {% if contrato.status == "ASSINADO" %}
+            <div class="alert alert-success">
+              <i class="bi bi-pen"></i> Assinado por <strong>{{ contrato.assinatura.nome_digitado }}</strong>
+              em {{ contrato.assinatura.assinado_em|date:"d/m/Y \à\s H:i" }}.
+            </div>
+          {% elif assinatura_form %}
+            <form method="post" action="{% url 'portal:assinar' organizacao.slug tarefa.pk %}" novalidate>
+              {% csrf_token %}
+              {% with form=assinatura_form %}{% include "_form_campos.html" %}{% endwith %}
+              <button class="btn btn-marca" type="submit"><i class="bi bi-pen"></i> Assinar contrato</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <div class="alert alert-warning">O contrato ainda não está disponível.</div>
+        {% endif %}
+
+      {% else %}
+        {% if tarefa.concluida %}
+          <div class="alert alert-success"><i class="bi bi-check-circle"></i> Concluída em {{ tarefa.concluida_em|date:"d/m/Y H:i" }}.</div>
+        {% elif onboarding.ativo %}
+          <form method="post" action="{% url 'portal:concluir' organizacao.slug tarefa.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-marca" type="submit"><i class="bi bi-check2"></i> Marcar como concluída</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

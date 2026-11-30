@@ -1,0 +1,44 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}Lembretes{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="h4 mb-0">Lembretes automáticos</h1>
+    <a class="btn btn-primary text-nowrap" href="{% url 'painel:regra_nova' %}"><i class="bi bi-plus-lg"></i> Nova regra</a>
+  </div>
+  <p class="text-body-secondary">As regras são avaliadas de hora em hora. Cada cliente recebe um único e-mail por regra listando as tarefas pendentes.</p>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 text-nowrap">
+        <thead><tr><th>Regra</th><th>Gatilho</th><th>Dias</th><th>Reenvio</th><th>Envios</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for regra in object_list %}
+            <tr>
+              <td>{{ regra.nome }}</td>
+              <td>{{ regra.get_gatilho_display }}</td>
+              <td>{{ regra.dias }}</td>
+              <td class="small">a cada {{ regra.intervalo_reenvio_dias }} dia(s), até {{ regra.max_envios }}x</td>
+              <td>{{ regra.qtd_envios }}</td>
+              <td>{% include "painel/_regra_status.html" %}</td>
+              <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:regra_editar' regra.pk %}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-body-secondary">Nenhuma regra. Sugestão: "Prazo em 2 dias", "Prazo vencido" e "Cliente inativo há 5 dias".</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="h6 text-uppercase text-body-secondary">Últimos envios</h2>
+  <ul class="list-group shadow-sm">
+    {% for envio in historico %}
+      <li class="list-group-item small d-flex justify-content-between">
+        <span>{{ envio.enviado_em|date:"d/m/Y H:i" }} — {{ envio.regra }} → {{ envio.tarefa.onboarding.cliente }} ({{ envio.tarefa }})</span>
+        <span class="text-body-secondary">{{ envio.numero_envio }}º envio</span>
+      </li>
+    {% empty %}
+      <li class="list-group-item small text-body-secondary">Nenhum lembrete enviado ainda.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

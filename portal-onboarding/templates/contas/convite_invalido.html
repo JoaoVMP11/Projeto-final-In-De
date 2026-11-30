@@ -1,0 +1,17 @@
+{% extends "portal/base_marca.html" %}
+{% block titulo %}Convite inválido — {{ organizacao.nome }}{% endblock %}
+{% block corpo %}
+  <main class="container py-5 text-center">
+    {% include "portal/_logo.html" %}
+    <div class="card shadow-sm border-0 mt-4 mx-auto" style="max-width: 32rem;">
+      <div class="card-body p-4">
+        <i class="bi bi-hourglass-bottom fs-1 text-body-secondary"></i>
+        <h1 class="h5 mt-2">Este convite expirou ou já foi usado</h1>
+        <p class="text-body-secondary">
+          Se você já criou seu acesso, <a href="{% url 'contas:login' %}">entre com seu e-mail e senha</a>.
+          Caso contrário, peça um novo convite para a {{ organizacao.nome }}.
+        </p>
+      </div>
+    </div>
+  </main>
+{% endblock %}

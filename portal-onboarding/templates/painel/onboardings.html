@@ -1,0 +1,36 @@
+{% extends "painel/base_painel.html" %}
+{% load interface %}
+{% block titulo_pagina %}Onboardings{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Onboardings</h1>
+    <a class="btn btn-primary text-nowrap" href="{% url 'painel:onboarding_novo' %}"><i class="bi bi-plus-lg"></i> Novo onboarding</a>
+  </div>
+  <div class="d-flex flex-wrap gap-1 mb-3" role="group" aria-label="Filtrar por status">
+    <a class="btn btn-sm btn-outline-secondary text-nowrap {% if not status_atual %}active{% endif %}" href="?">Todos</a>
+    {% for valor, rotulo in status_opcoes %}
+      <a class="btn btn-sm btn-outline-secondary text-nowrap {% if status_atual == valor %}active{% endif %}" href="?status={{ valor }}">{{ rotulo }}</a>
+    {% endfor %}
+  </div>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 text-nowrap">
+        <thead><tr><th>Cliente</th><th>Serviço</th><th>Status</th><th>Progresso</th><th>Início</th></tr></thead>
+        <tbody>
+          {% for onboarding in object_list %}
+            <tr>
+              <td><a href="{{ onboarding.get_absolute_url }}">{{ onboarding.cliente }}</a></td>
+              <td>{{ onboarding.tipo_servico }}</td>
+              <td><span class="badge {{ onboarding.status|cor_status }}">{{ onboarding.get_status_display }}</span></td>
+              <td>{% include "painel/_progresso.html" %}</td>
+              <td class="small">{{ onboarding.iniciado_em|date:"d/m/Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-body-secondary">Nenhum onboarding encontrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-3">{% include "painel/_paginacao.html" %}</div>
+{% endblock %}

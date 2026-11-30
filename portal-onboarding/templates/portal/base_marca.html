@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% comment %}
+  Aplica a identidade visual da organização ("hub da marca") via variáveis CSS.
+  As cores são validadas no model (#RRGGBB), então podem ir direto para o CSS.
+{% endcomment %}
+{% block estilo_marca %}
+  <style>
+    :root {
+      --marca-primaria: {{ organizacao.cor_primaria }};
+      --marca-secundaria: {{ organizacao.cor_secundaria }};
+    }
+  </style>
+{% endblock %}
+{% block classe_body %}portal-marca{% endblock %}

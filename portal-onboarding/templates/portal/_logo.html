@@ -1,0 +1,5 @@
+{% if organizacao.logo %}
+  <img src="{{ organizacao.logo.url }}" alt="{{ organizacao.nome }}" class="logo-marca">
+{% else %}
+  <span class="logo-texto">{{ organizacao.nome }}</span>
+{% endif %}

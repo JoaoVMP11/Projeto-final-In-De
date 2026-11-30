@@ -1,0 +1,38 @@
+{% load interface %}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{% for erro in form.non_field_errors %}<div>{{ erro }}</div>{% endfor %}</div>
+{% endif %}
+{% for campo in form.visible_fields %}
+  {% if campo|eh_checkbox %}
+    <div class="form-check mb-3">
+      {{ campo|bootstrap }}
+      <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {% for erro in campo.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+      {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    </div>
+  {% elif campo|eh_multipla_opcao %}
+    {% comment %}
+      Checkboxes múltiplos e radios: cada opção precisa do próprio .form-check,
+      senão o Bootstrap posiciona os inputs com float e eles sobrepõem os campos seguintes.
+    {% endcomment %}
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6 mb-1">{{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}</legend>
+      {% for opcao in campo|opcoes_bootstrap %}
+        <div class="form-check">
+          {{ opcao.tag }}
+          <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label>
+        </div>
+      {% endfor %}
+      {% for erro in campo.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+      {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    </fieldset>
+  {% else %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+      {{ campo|bootstrap }}
+      {% for erro in campo.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+      {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}

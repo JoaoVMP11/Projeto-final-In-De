@@ -1,0 +1,8 @@
+{% extends "emails/base.html" %}
+{% block conteudo %}
+  <p>Olá, {{ cliente.nome }}!</p>
+  <p>A <strong>{{ organizacao.nome }}</strong> preparou um portal para organizar o início do seu projeto.
+     Lá você vai encontrar um checklist com tudo o que precisamos: envio de arquivos, formulários e contrato.</p>
+  {% include "emails/_botao.html" with texto="Criar meu acesso" %}
+  <p style="font-size:13px;color:#555;">Este convite é válido até {{ convite.expira_em|date:"d/m/Y" }}.</p>
+{% endblock %}

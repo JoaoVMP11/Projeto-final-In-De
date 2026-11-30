@@ -1,0 +1,17 @@
+{% extends "emails/base.html" %}
+{% block conteudo %}
+  <p>Olá, {{ cliente.nome }}!</p>
+  {% if regra.gatilho == "PRAZO_PROXIMO" %}
+    <p>Algumas etapas do seu onboarding com a <strong>{{ organizacao.nome }}</strong> estão com o prazo chegando:</p>
+  {% elif regra.gatilho == "PRAZO_VENCIDO" %}
+    <p>Algumas etapas do seu onboarding com a <strong>{{ organizacao.nome }}</strong> passaram do prazo. Assim que forem concluídas, podemos seguir com o projeto:</p>
+  {% else %}
+    <p>Sentimos sua falta! Ainda faltam algumas etapas do seu onboarding com a <strong>{{ organizacao.nome }}</strong>:</p>
+  {% endif %}
+  <ul>
+    {% for tarefa in tarefas %}
+      <li><strong>{{ tarefa.titulo }}</strong>{% if tarefa.prazo %} — prazo {{ tarefa.prazo|date:"d/m/Y" }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% include "emails/_botao.html" with texto="Abrir meu checklist" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "painel/base_painel.html" %}
+{% load interface %}
+{% block titulo_pagina %}{{ object.nome }}{% endblock %}
+{% block conteudo %}
+  <a class="small" href="{% url 'painel:servicos' %}"><i class="bi bi-arrow-left"></i> Serviços e checklists</a>
+  <div class="d-flex justify-content-between align-items-center my-3">
+    <div>
+      <div class="small text-body-secondary">{{ object.tipo_servico.nome }}</div>
+      <h1 class="h4 mb-0">{{ object.nome }}</h1>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:modelo_editar' object.pk %}"><i class="bi bi-pencil"></i> Renomear</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Itens do checklist</div>
+        <ul class="list-group list-group-flush">
+          {% for item in itens %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-semibold"><span class="text-body-secondary small">{{ item.ordem }}.</span> <i class="bi {{ item.tipo_item|icone_tipo }}"></i> {{ item.titulo }}
+                  {% if not item.obrigatorio %}<span class="badge text-bg-light">opcional</span>{% endif %}</div>
+                <div class="small text-body-secondary">
+                  {{ item.get_tipo_item_display }}
+                  {% if item.formulario %}· {{ item.formulario }}{% endif %}
+                  {% if item.modelo_contrato %}· {{ item.modelo_contrato }}{% endif %}
+                  {% if item.prazo_dias is not None %}· prazo: {{ item.prazo_dias }} dia{{ item.prazo_dias|pluralize }}{% endif %}
+                </div>
+              </div>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:item_editar' item.pk %}"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'painel:item_excluir' item.pk %}" onsubmit="return confirm('Remover este item?');">
+                  {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-body-secondary">Nenhum item ainda. Adicione o primeiro ao lado.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Adicionar item</div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "_form_campos.html" %}
+            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Adicionar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

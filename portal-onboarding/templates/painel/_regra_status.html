@@ -1,0 +1,5 @@
+<button class="btn btn-sm text-nowrap {% if regra.ativo %}btn-success{% else %}btn-outline-secondary{% endif %}"
+        hx-post="{% url 'painel:regra_alternar' regra.pk %}" hx-swap="outerHTML"
+        title="Clique para {% if regra.ativo %}desativar{% else %}ativar{% endif %}">
+  {% if regra.ativo %}<i class="bi bi-toggle-on"></i> Ativa{% else %}<i class="bi bi-toggle-off"></i> Inativa{% endif %}
+</button>

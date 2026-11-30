@@ -1,0 +1,34 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}Marca do portal{% endblock %}
+{% block conteudo %}
+  <h1 class="h4 mb-1">Marca do portal</h1>
+  <p class="text-body-secondary">Logo e cores aparecem no portal do cliente e nos e-mails enviados.</p>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include "_form_campos.html" %}
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Salvar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Endereço do portal</div>
+        <div class="card-body">
+          <p class="small">Seus clientes acessam o portal em:</p>
+          <code>{{ request.scheme }}://{{ request.get_host }}{{ organizacao.url_portal }}</code>
+          <hr>
+          <p class="small mb-2">Pré-visualização das cores:</p>
+          <div class="rounded p-3 text-white" style="background: linear-gradient(90deg, {{ organizacao.cor_primaria }}, {{ organizacao.cor_secundaria }});">
+            {% if organizacao.logo %}<img src="{{ organizacao.logo.url }}" alt="" style="max-height: 40px;" class="bg-white rounded p-1 me-2">{% endif %}
+            <strong>{{ organizacao.nome }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}{% block titulo_pagina %}Painel{% endblock %} — {{ organizacao.nome }}{% endblock %}
+{% block corpo %}
+{% with rota=request.resolver_match.url_name %}
+<div class="d-flex">
+  <nav class="painel-sidebar bg-dark text-white p-3 d-none d-md-flex flex-column flex-shrink-0">
+    <a href="{% url 'painel:inicio' %}" class="text-white text-decoration-none mb-3">
+      <div class="small text-white-50">Portal de Onboarding</div>
+      <div class="fw-semibold text-truncate">{{ organizacao.nome }}</div>
+    </a>
+    {% include "painel/_nav.html" %}
+  </nav>
+
+  {# Celular: barra superior com botão que abre a mesma navegação em um menu deslizante #}
+  <div class="offcanvas offcanvas-start text-bg-dark painel-offcanvas d-md-none" tabindex="-1" id="menuPainel" aria-labelledby="menuPainelTitulo">
+    <div class="offcanvas-header">
+      <div id="menuPainelTitulo">
+        <div class="small text-white-50">Portal de Onboarding</div>
+        <div class="fw-semibold">{{ organizacao.nome }}</div>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar menu"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column painel-sidebar">
+      {% include "painel/_nav.html" %}
+    </div>
+  </div>
+
+  <div class="flex-grow-1 min-w-0">
+    <nav class="navbar bg-dark d-md-none px-3">
+      <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuPainel" aria-controls="menuPainel" aria-label="Abrir menu">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <a class="navbar-brand text-white me-auto ms-3 text-truncate" href="{% url 'painel:inicio' %}">{{ organizacao.nome }}</a>
+    </nav>
+    <main class="container-fluid p-4" style="max-width: 1200px;">
+      {% include "_mensagens.html" %}
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

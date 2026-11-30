@@ -1,0 +1,55 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}{{ object.titulo }}{% endblock %}
+{% block conteudo %}
+  <a class="small" href="{% url 'painel:formularios' %}"><i class="bi bi-arrow-left"></i> Formulários</a>
+  <div class="d-flex justify-content-between align-items-center my-3">
+    <h1 class="h4 mb-0">{{ object.titulo }}</h1>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:formulario_editar' object.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Campos</div>
+        <ul class="list-group list-group-flush">
+          {% for campo in object.campos.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-body-secondary small">{{ campo.ordem }}.</span> {{ campo.rotulo }}
+                <span class="small text-body-secondary">· {{ campo.get_tipo_display }}{% if campo.obrigatorio %} · obrigatório{% endif %}</span>
+              </div>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:campo_editar' campo.pk %}"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'painel:campo_excluir' campo.pk %}" onsubmit="return confirm('Remover este campo?');">
+                  {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-body-secondary">Nenhum campo ainda.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% if object.campos.exists %}
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold">Pré-visualização (como o cliente verá)</div>
+          <div class="card-body">
+            <fieldset disabled>{% with form=previa %}{% include "_form_campos.html" %}{% endwith %}</fieldset>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Adicionar campo</div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "_form_campos.html" %}
+            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Adicionar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

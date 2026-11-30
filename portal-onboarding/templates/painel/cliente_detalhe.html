@@ -1,0 +1,56 @@
+{% extends "painel/base_painel.html" %}
+{% load interface %}
+{% block titulo_pagina %}{{ cliente }}{% endblock %}
+{% block conteudo %}
+  <a class="small" href="{% url 'painel:clientes' %}"><i class="bi bi-arrow-left"></i> Clientes</a>
+  <div class="d-flex justify-content-between align-items-start my-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 mb-1">{{ cliente.nome }}</h1>
+      <div class="text-body-secondary small">
+        {% if cliente.empresa %}{{ cliente.empresa }} · {% endif %}{{ cliente.email }}{% if cliente.telefone %} · {{ cliente.telefone }}{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'painel:cliente_editar' cliente.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'painel:onboarding_novo' %}?cliente={{ cliente.pk }}"><i class="bi bi-plus-lg"></i> Novo onboarding</a>
+    </div>
+  </div>
+
+  <div class="card card-body border-0 shadow-sm mb-4">
+    <h2 class="h6">Acesso ao portal</h2>
+    {% if cliente.tem_acesso %}
+      <p class="mb-0"><span class="badge text-bg-success">Ativo</span> O cliente já criou o acesso ({{ cliente.usuario.email }}).</p>
+    {% else %}
+      {% with convite=cliente.convite_pendente %}
+        {% if convite %}
+          <p class="small mb-2">Convite enviado em {{ convite.criado_em|date:"d/m/Y H:i" }}, válido até {{ convite.expira_em|date:"d/m/Y" }}.</p>
+          <div class="input-group input-group-sm mb-2" style="max-width: 640px;">
+            <span class="input-group-text">Link</span>
+            <input class="form-control" readonly value="{{ request.scheme }}://{{ request.get_host }}{{ convite.get_absolute_url }}">
+          </div>
+        {% else %}
+          <p class="small mb-2 text-body-secondary">O cliente ainda não foi convidado ou o convite expirou.</p>
+        {% endif %}
+        <form method="post" action="{% url 'painel:cliente_convidar' cliente.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-envelope"></i> {% if convite %}Reenviar convite{% else %}Enviar convite{% endif %}</button>
+        </form>
+      {% endwith %}
+    {% endif %}
+  </div>
+
+  <h2 class="h6 text-uppercase text-body-secondary">Onboardings</h2>
+  <div class="list-group shadow-sm">
+    {% for onboarding in cliente.onboardings.all %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{{ onboarding.get_absolute_url }}">
+        <span>{{ onboarding.tipo_servico }} <span class="small text-body-secondary">· {{ onboarding.iniciado_em|date:"d/m/Y" }}</span></span>
+        <span class="d-flex align-items-center gap-3">
+          <span class="small">{{ onboarding.progresso }}%</span>
+          <span class="badge {{ onboarding.status|cor_status }}">{{ onboarding.get_status_display }}</span>
+        </span>
+      </a>
+    {% empty %}
+      <div class="list-group-item text-body-secondary">Nenhum onboarding ainda.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

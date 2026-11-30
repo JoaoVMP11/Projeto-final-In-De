@@ -1,0 +1,19 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}Contratos{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="h4 mb-0">Modelos de contrato</h1>
+    <a class="btn btn-primary text-nowrap" href="{% url 'painel:contrato_novo' %}"><i class="bi bi-plus-lg"></i> Novo modelo</a>
+  </div>
+  <p class="text-body-secondary">O contrato é gerado com os dados do cliente ao criar o onboarding. Alterar o modelo não muda contratos já gerados.</p>
+  <div class="list-group shadow-sm">
+    {% for modelo in object_list %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3" href="{% url 'painel:contrato_editar' modelo.pk %}">
+        <span>{{ modelo.titulo }} {% if not modelo.ativo %}<span class="badge text-bg-secondary">inativo</span>{% endif %}</span>
+        <span class="small text-body-secondary text-nowrap">{{ modelo.qtd_contratos }} contrato{{ modelo.qtd_contratos|pluralize }} gerado{{ modelo.qtd_contratos|pluralize }}</span>
+      </a>
+    {% empty %}
+      <div class="list-group-item text-body-secondary">Nenhum modelo de contrato cadastrado.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

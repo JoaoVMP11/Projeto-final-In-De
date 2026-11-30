@@ -1,0 +1,78 @@
+{% load interface %}
+{% comment %}
+  Cartão de uma tarefa no painel. Também é devolvido via HTMX após concluir
+  ou reabrir a tarefa (hx-swap="outerHTML" substitui o próprio cartão).
+{% endcomment %}
+<div class="card border-0 shadow-sm" id="tarefa-{{ tarefa.pk }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div>
+        <div class="fw-semibold"><i class="bi {{ tarefa.tipo|icone_tipo }}"></i> {{ tarefa.titulo }}
+          {% if not tarefa.obrigatoria %}<span class="badge text-bg-light">opcional</span>{% endif %}
+        </div>
+        <div class="small text-body-secondary">
+          {{ tarefa.get_tipo_display }}
+          {% if tarefa.prazo %}· prazo {{ tarefa.prazo|date:"d/m/Y" }}{% endif %}
+          {% if tarefa.concluida_em %}· concluída em {{ tarefa.concluida_em|date:"d/m/Y H:i" }}{% endif %}
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if tarefa.esta_atrasada %}
+          <span class="badge text-bg-danger">Atrasada</span>
+        {% else %}
+          <span class="badge {{ tarefa.status|cor_status }}">{{ tarefa.get_status_display }}</span>
+        {% endif %}
+        {% if tarefa.onboarding.ativo or tarefa.concluida %}
+          {% if tarefa.concluida %}
+            <button class="btn btn-sm btn-outline-secondary" title="Reabrir"
+                    hx-post="{% url 'painel:tarefa_reabrir' tarefa.pk %}" hx-target="#tarefa-{{ tarefa.pk }}" hx-swap="outerHTML">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          {% elif tarefa.tipo == "TAREFA" or tarefa.tipo == "UPLOAD" %}
+            <button class="btn btn-sm btn-outline-success" title="Marcar como concluída"
+                    hx-post="{% url 'painel:tarefa_concluir' tarefa.pk %}" hx-target="#tarefa-{{ tarefa.pk }}" hx-swap="outerHTML">
+              <i class="bi bi-check2"></i>
+            </button>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if tarefa.tipo == "UPLOAD" %}
+      <ul class="list-unstyled small mt-2 mb-0">
+        {% for arquivo in tarefa.arquivos.all %}
+          <li><a href="{{ arquivo.get_absolute_url }}"><i class="bi bi-download"></i> {{ arquivo.nome_original }}</a>
+            <span class="text-body-secondary">({{ arquivo.tamanho|filesizeformat }}, {{ arquivo.enviado_em|date:"d/m H:i" }})</span></li>
+        {% empty %}
+          <li class="text-body-secondary">Nenhum arquivo enviado.</li>
+        {% endfor %}
+      </ul>
+    {% elif tarefa.tipo == "FORMULARIO" %}
+      {% with resposta=tarefa.resposta_formulario %}
+        {% if resposta %}
+          <details class="small mt-2"><summary>Ver respostas ({{ resposta.enviado_em|date:"d/m/Y H:i" }})</summary>
+            <dl class="mt-2 mb-0">{% for rotulo, valor in resposta.dados.items %}<dt>{{ rotulo }}</dt><dd>{{ valor|valor_resposta }}</dd>{% endfor %}</dl>
+          </details>
+        {% endif %}
+      {% endwith %}
+    {% elif tarefa.tipo == "CONTRATO" %}
+      {% with contrato=tarefa.contrato %}
+        {% if contrato %}
+          <details class="small mt-2"><summary>Contrato ({{ contrato.get_status_display }})</summary>
+            <div class="contrato-texto border rounded p-2 mt-2">{{ contrato.conteudo_renderizado|linebreaks }}</div>
+            <div class="mt-2">SHA-256: <code>{{ contrato.hash_sha256 }}</code></div>
+            {% if contrato.assinatura %}
+              {% with a=contrato.assinatura %}
+                <div class="mt-2 p-2 bg-success-subtle rounded">
+                  <strong>Assinado por {{ a.nome_digitado }}</strong> em {{ a.assinado_em|date:"d/m/Y H:i:s" }}<br>
+                  IP: {{ a.ip|default:"—" }} · Navegador: <span class="text-break">{{ a.user_agent|truncatechars:80 }}</span><br>
+                  Integridade: {% if a.eh_valida %}<span class="text-success">documento íntegro</span>{% else %}<span class="text-danger">hash divergente!</span>{% endif %}
+                </div>
+              {% endwith %}
+            {% endif %}
+          </details>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,35 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}Serviços e checklists{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="h4 mb-0">Serviços e checklists</h1>
+    <a class="btn btn-primary text-nowrap" href="{% url 'painel:servico_novo' %}"><i class="bi bi-plus-lg"></i> Novo tipo de serviço</a>
+  </div>
+  <p class="text-body-secondary">Cada serviço tem um ou mais modelos de checklist. Ao criar um onboarding, as tarefas são geradas a partir do modelo escolhido.</p>
+  {% for servico in object_list %}
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <span class="fw-semibold">{{ servico.nome }}</span>
+          {% if not servico.ativo %}<span class="badge text-bg-secondary">inativo</span>{% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'painel:servico_editar' servico.pk %}"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'painel:modelo_novo' servico.pk %}"><i class="bi bi-plus-lg"></i> Modelo de checklist</a>
+        </div>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for modelo in servico.modelos_checklist.all %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'painel:modelo_detalhe' modelo.pk %}">{{ modelo.nome }}</a>
+            <span class="small text-body-secondary">{{ modelo.itens.all|length }} itens</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item small text-body-secondary">Nenhum modelo de checklist.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% empty %}
+    <div class="alert alert-light">Cadastre seu primeiro tipo de serviço (ex.: "Criação de site", "Gestão de redes sociais").</div>
+  {% endfor %}
+{% endblock %}

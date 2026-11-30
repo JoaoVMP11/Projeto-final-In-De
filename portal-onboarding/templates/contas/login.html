@@ -1,0 +1,17 @@
+{% extends "contas/base_publico.html" %}
+{% block titulo %}Entrar — Portal de Onboarding{% endblock %}
+{% block conteudo %}
+  <h2 class="h5 mb-3">Entrar</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_form_campos.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary w-100" type="submit">Entrar</button>
+  </form>
+{% endblock %}
+{% block rodape %}
+  <p class="text-center text-body-secondary mt-3 small">
+    É prestador de serviço e ainda não tem conta? <a href="{% url 'contas:cadastro' %}">Cadastre-se</a>.<br>
+    Clientes acessam pelo link do convite recebido por e-mail.
+  </p>
+{% endblock %}

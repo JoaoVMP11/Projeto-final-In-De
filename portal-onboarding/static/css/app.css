@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Portal de Onboarding — estilos da aplicação
+   As cores da marca vêm de variáveis CSS definidas em portal/base_marca.html
+   a partir da Organizacao (cor_primaria / cor_secundaria).
+   ========================================================================== */
+
+:root {
+  --marca-primaria: #4F46E5;
+  --marca-secundaria: #0EA5E9;
+}
+
+/* --- Painel do prestador ------------------------------------------------ */
+.painel-sidebar {
+  min-height: 100vh;
+  width: 240px;
+}
+.painel-sidebar .nav-link {
+  color: rgba(255, 255, 255, .8);
+  border-radius: .5rem;
+}
+.painel-sidebar .nav-link:hover,
+.painel-sidebar .nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+}
+/* Menu deslizante do celular reaproveita os estilos da barra lateral */
+.painel-offcanvas {
+  --bs-offcanvas-width: 280px;
+}
+.painel-offcanvas .painel-sidebar {
+  width: auto;
+  min-height: 0;
+}
+/* Cabeçalhos de tabela numa linha só e alinhados; em telas estreitas a
+   tabela rola dentro de .table-responsive em vez de quebrar os títulos. */
+.table thead th {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* Permite que tabelas largas rolem dentro do conteúdo em vez de esticar a página */
+.min-w-0 {
+  min-width: 0;
+}
+.card-indicador .valor {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+.linha-tempo {
+  border-left: 2px solid var(--bs-border-color);
+  padding-left: 1rem;
+}
+.linha-tempo li {
+  position: relative;
+  margin-bottom: .75rem;
+}
+.linha-tempo li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1rem - 5px);
+  top: .45rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+}
+
+/* --- Portal do cliente (hub da marca) ----------------------------------- */
+.portal-marca {
+  background: color-mix(in srgb, var(--marca-primaria) 6%, #f8f9fa);
+}
+.navbar-marca {
+  background: var(--marca-primaria);
+  color: #fff;
+}
+.navbar-marca .navbar-brand,
+.navbar-marca a {
+  color: #fff;
+}
+.logo-marca {
+  max-height: 44px;
+  max-width: 200px;
+  object-fit: contain;
+}
+.logo-texto {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+main .logo-texto {
+  color: var(--marca-primaria);
+}
+.btn-marca {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--marca-primaria);
+  --bs-btn-border-color: var(--marca-primaria);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--marca-primaria) 85%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--marca-primaria) 85%, #000);
+  --bs-btn-active-bg: color-mix(in srgb, var(--marca-primaria) 75%, #000);
+  --bs-btn-active-color: #fff;
+}
+.btn-outline-marca {
+  --bs-btn-color: var(--marca-primaria);
+  --bs-btn-border-color: var(--marca-primaria);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--marca-primaria);
+  --bs-btn-hover-border-color: var(--marca-primaria);
+}
+.progress-marca {
+  background: linear-gradient(90deg, var(--marca-primaria), var(--marca-secundaria));
+}
+/* Links do conteúdo usam a cor da marca; os da barra superior ficam brancos
+   (senão o nome da organização some: roxo sobre roxo). */
+.portal-marca main a:not(.btn):not(.list-group-item):not(.card) {
+  color: var(--marca-primaria);
+}
+.navbar-marca .navbar-brand,
+.navbar-marca .logo-texto {
+  color: #fff;
+}
+.tarefa-concluida .fw-semibold {
+  text-decoration: line-through;
+  color: var(--bs-secondary-color);
+}
+.contrato-texto {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* --- HTMX --------------------------------------------------------------- */
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator { display: block; }

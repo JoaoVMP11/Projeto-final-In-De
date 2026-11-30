@@ -1,0 +1,14 @@
+{% extends "contas/base_publico.html" %}
+{% block titulo %}Cadastro — Portal de Onboarding{% endblock %}
+{% block conteudo %}
+  <h2 class="h5 mb-1">Crie sua conta de prestador</h2>
+  <p class="text-body-secondary small">Você poderá personalizar logo e cores do seu portal em seguida.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_form_campos.html" %}
+    <button class="btn btn-primary w-100" type="submit">Criar conta</button>
+  </form>
+{% endblock %}
+{% block rodape %}
+  <p class="text-center text-body-secondary mt-3 small">Já tem conta? <a href="{% url 'contas:login' %}">Entrar</a>.</p>
+{% endblock %}

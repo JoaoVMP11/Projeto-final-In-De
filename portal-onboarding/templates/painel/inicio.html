@@ -1,0 +1,77 @@
+{% extends "painel/base_painel.html" %}
+{% load interface humanize %}
+{% block titulo_pagina %}Início{% endblock %}
+{% block conteudo %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h4 mb-0">Olá, {{ user.get_short_name }}!</h1>
+    <a class="btn btn-primary text-nowrap" href="{% url 'painel:onboarding_novo' %}"><i class="bi bi-plus-lg"></i> Novo onboarding</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card card-body card-indicador border-0 shadow-sm">
+      <div class="small text-body-secondary">Em andamento</div><div class="valor">{{ onboardings_ativos|length }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body card-indicador border-0 shadow-sm">
+      <div class="small text-body-secondary">Tarefas atrasadas</div><div class="valor {% if total_atrasadas %}text-danger{% endif %}">{{ total_atrasadas }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body card-indicador border-0 shadow-sm">
+      <div class="small text-body-secondary">Concluídos</div><div class="valor text-success">{{ total_concluidos }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body card-indicador border-0 shadow-sm">
+      <div class="small text-body-secondary">Lembretes enviados</div><div class="valor">{{ lembretes_enviados }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Onboardings em andamento</div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Cliente</th><th>Serviço</th><th>Progresso</th><th class="d-none d-md-table-cell" title="Última atividade do cliente">Última atividade</th></tr></thead>
+            <tbody>
+              {% for onboarding in onboardings_ativos %}
+                <tr>
+                  <td><a href="{{ onboarding.get_absolute_url }}">{{ onboarding.cliente }}</a></td>
+                  <td class="text-nowrap">{{ onboarding.tipo_servico }}</td>
+                  <td>{% include "painel/_progresso.html" %}</td>
+                  <td class="small text-nowrap d-none d-md-table-cell">{{ onboarding.ultima_atividade_em|naturaltime }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-body-secondary">Nenhum onboarding em andamento. <a href="{% url 'painel:onboarding_novo' %}">Crie o primeiro</a>.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-semibold">Tarefas atrasadas</div>
+        <ul class="list-group list-group-flush">
+          {% for tarefa in tarefas_atrasadas %}
+            <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+              <span><a href="{{ tarefa.onboarding.get_absolute_url }}">{{ tarefa.onboarding.cliente }}</a> — {{ tarefa.titulo }}</span>
+              <span class="badge text-bg-danger flex-shrink-0">venceu em {{ tarefa.prazo|date:"d/m" }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-body-secondary">Nenhuma tarefa atrasada. 🎉</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Atividades recentes</div>
+        <div class="card-body">
+          <ul class="list-unstyled linha-tempo small mb-0">
+            {% for atividade in atividades %}
+              <li>
+                <div><strong>{{ atividade.ator|default:"Sistema" }}</strong> — {{ atividade.acao }}</div>
+                <div class="text-body-secondary">{{ atividade.onboarding.cliente }} · {{ atividade.criado_em|naturaltime }}</div>
+              </li>
+            {% empty %}
+              <li class="text-body-secondary">Sem atividades ainda.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

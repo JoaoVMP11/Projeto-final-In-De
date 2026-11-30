@@ -1,0 +1,22 @@
+{% comment %}
+  Navegação do painel. Usada na barra lateral (telas médias e grandes) e no
+  menu deslizante (offcanvas) do celular. Recebe "rota" do template pai.
+{% endcomment %}
+<ul class="nav nav-pills flex-column gap-1">
+  <li><a class="nav-link {% if rota == 'inicio' %}active{% endif %}" href="{% url 'painel:inicio' %}"><i class="bi bi-speedometer2"></i> Início</a></li>
+  <li><a class="nav-link {% if 'onboarding' in rota %}active{% endif %}" href="{% url 'painel:onboardings' %}"><i class="bi bi-kanban"></i> Onboardings</a></li>
+  <li><a class="nav-link {% if 'cliente' in rota %}active{% endif %}" href="{% url 'painel:clientes' %}"><i class="bi bi-people"></i> Clientes</a></li>
+  <li class="small text-white-50 mt-3 px-2">Configuração</li>
+  <li><a class="nav-link {% if 'servico' in rota or 'modelo' in rota or 'item' in rota %}active{% endif %}" href="{% url 'painel:servicos' %}"><i class="bi bi-list-check"></i> Serviços e checklists</a></li>
+  <li><a class="nav-link {% if 'formulario' in rota or 'campo' in rota %}active{% endif %}" href="{% url 'painel:formularios' %}"><i class="bi bi-ui-checks"></i> Formulários</a></li>
+  <li><a class="nav-link {% if 'contrato' in rota %}active{% endif %}" href="{% url 'painel:contratos' %}"><i class="bi bi-file-earmark-text"></i> Contratos</a></li>
+  <li><a class="nav-link {% if 'lembrete' in rota or 'regra' in rota %}active{% endif %}" href="{% url 'painel:lembretes' %}"><i class="bi bi-bell"></i> Lembretes</a></li>
+  <li><a class="nav-link {% if rota == 'organizacao' %}active{% endif %}" href="{% url 'painel:organizacao' %}"><i class="bi bi-palette"></i> Marca do portal</a></li>
+</ul>
+<div class="mt-auto pt-3 border-top border-secondary">
+  <div class="small text-truncate">{{ user.nome_completo }}</div>
+  <form method="post" action="{% url 'contas:logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-link btn-sm text-white-50 p-0" type="submit"><i class="bi bi-box-arrow-right"></i> Sair</button>
+  </form>
+</div>

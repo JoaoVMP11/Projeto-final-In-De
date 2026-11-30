@@ -1,0 +1,7 @@
+{% extends "contas/base_publico.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block conteudo %}
+  <h2 class="h5"><i class="bi bi-signpost-split"></i> Página não encontrada</h2>
+  <p class="text-body-secondary mb-3">O endereço acessado não existe ou você não tem acesso a ele.</p>
+  <a class="btn btn-outline-primary" href="{% url 'contas:redirecionar' %}">Voltar ao início</a>
+{% endblock %}

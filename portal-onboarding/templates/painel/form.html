@@ -1,0 +1,16 @@
+{% extends "painel/base_painel.html" %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+  {% if url_voltar %}<a class="small" href="{{ url_voltar }}"><i class="bi bi-arrow-left"></i> Voltar</a>{% endif %}
+  <h1 class="h4 my-3">{{ titulo }}</h1>
+  <div class="card shadow-sm border-0" style="max-width: 760px;">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "_form_campos.html" %}
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Salvar</button>
+        {% if url_voltar %}<a class="btn btn-link" href="{{ url_voltar }}">Cancelar</a>{% endif %}
+      </form>
+    </div>
+  </div>
+{% endblock %}

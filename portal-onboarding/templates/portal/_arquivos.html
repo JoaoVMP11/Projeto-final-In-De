@@ -1,0 +1,46 @@
+{% comment %}
+  Fragmento da área de upload. É devolvido pelas views via HTMX após enviar
+  ou remover um arquivo, substituindo #area-arquivos sem recarregar a página.
+{% endcomment %}
+{% if erro %}<div class="alert alert-danger py-2">{{ erro }}</div>{% endif %}
+
+<ul class="list-group mb-3">
+  {% for arquivo in arquivos %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <a href="{{ arquivo.get_absolute_url }}"><i class="bi bi-file-earmark"></i> {{ arquivo.nome_original }}</a>
+      <span class="d-flex align-items-center gap-2">
+        <span class="small text-body-secondary">{{ arquivo.tamanho|filesizeformat }}</span>
+        {% if not tarefa.concluida %}
+          <button class="btn btn-sm btn-outline-danger" title="Remover"
+                  hx-post="{% url 'portal:remover_arquivo' organizacao.slug arquivo.pk %}"
+                  hx-target="#area-arquivos" hx-confirm="Remover {{ arquivo.nome_original }}?">
+            <i class="bi bi-trash"></i>
+          </button>
+        {% endif %}
+      </span>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-body-secondary">Nenhum arquivo enviado ainda.</li>
+  {% endfor %}
+</ul>
+
+{% if tarefa.concluida %}
+  <div class="alert alert-success"><i class="bi bi-check-circle"></i> Etapa concluída.</div>
+{% elif tarefa.onboarding.ativo %}
+  <form hx-post="{% url 'portal:upload' organizacao.slug tarefa.pk %}" hx-target="#area-arquivos"
+        hx-encoding="multipart/form-data" method="post" enctype="multipart/form-data"
+        action="{% url 'portal:upload' organizacao.slug tarefa.pk %}" class="mb-3">
+    {% csrf_token %}
+    <div class="input-group">
+      <input type="file" name="arquivo" class="form-control" required>
+      <button class="btn btn-outline-marca" type="submit"><i class="bi bi-cloud-arrow-up"></i> Enviar</button>
+    </div>
+    <div class="htmx-indicator small text-body-secondary mt-1">Enviando...</div>
+  </form>
+  {% if arquivos %}
+    <form method="post" action="{% url 'portal:concluir' organizacao.slug tarefa.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-marca" type="submit"><i class="bi bi-check2"></i> Terminei de enviar</button>
+    </form>
+  {% endif %}
+{% endif %}
