@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------
+# .gitignore da aplicação Portal de Onboarding (Python/Django)
+# ---------------------------------------------------------------
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Bytecode e cache do Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Variáveis de ambiente (segredos!) — versionar apenas o .env.example
+.env
+.env.*
+!.env.example
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+*.log
+
+# Testes, cobertura e linters
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# Build/distribuição
+build/
+dist/
+*.egg-info/

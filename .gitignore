@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------
+# .gitignore geral do repositório (SO e IDEs).
+# Regras específicas de cada aplicação ficam no .gitignore
+# dentro da pasta da respectiva aplicação.
+# ---------------------------------------------------------------
+
+# Sistemas operacionais
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

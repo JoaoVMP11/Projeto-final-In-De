@@ -1,0 +1,17 @@
+# Normaliza finais de linha para LF no repositório.
+# Importante para Docker/Kubernetes: scripts shell com CRLF quebram nos contêineres Linux.
+* text=auto eol=lf
+
+# Scripts exclusivos do Windows mantêm CRLF
+*.bat eol=crlf
+*.cmd eol=crlf
+*.ps1 eol=crlf
+
+# Binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary
