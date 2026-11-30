@@ -12,13 +12,13 @@ Portal em que freelancers e agências (**prestadores**) recebem novos
 ## Sumário
 
 - [Funcionalidades](#funcionalidades)
+- [Demonstração](#demonstração)
 - [Como executar localmente](#como-executar-localmente)
 - [Arquitetura](#arquitetura)
 - [Diagrama de arquitetura (UML)](#diagrama-de-arquitetura-uml)
 - [Estrutura de pastas](#estrutura-de-pastas)
 - [Variáveis de ambiente](#variáveis-de-ambiente)
 - [Testes e qualidade](#testes-e-qualidade)
-- [Observabilidade](#observabilidade)
 
 ## Funcionalidades
 
@@ -32,6 +32,62 @@ Portal em que freelancers e agências (**prestadores**) recebem novos
 | **Lembretes** | Regras por prazo próximo, prazo vencido ou inatividade do cliente. Cada cliente recebe um e-mail por regra listando as tarefas, com limite de reenvios e sem duplicação. |
 | **Painel do prestador** | Dashboard com indicadores, onboardings em andamento, tarefas atrasadas e linha do tempo de atividades. |
 | **Observabilidade** | `/health/live`, `/health/ready`, `/metrics` (Prometheus, com métricas de negócio) e logs em JSON com `X-Request-ID`. |
+
+## Demonstração
+
+Telas com os dados de demonstração criados pelo comando `popular_demo`
+(organização fictícia **Estúdio Aurora**). Para ver ao vivo, siga
+[Como executar localmente](#como-executar-localmente) e entre com os logins de
+demonstração.
+
+### Painel do prestador
+
+O prestador acompanha os onboardings e configura serviços, formulários,
+contratos, lembretes e a identidade visual do portal.
+
+**Início:** indicadores, onboardings em andamento com o progresso de cada
+um, tarefas atrasadas e atividades recentes.
+
+![Painel — início](docs/capturas/01-painel-inicio.png)
+
+| Onboardings | Clientes |
+|---|---|
+| ![Lista de onboardings com filtro por status](docs/capturas/02-painel-onboardings.png) | ![Lista de clientes com a situação do acesso ao portal](docs/capturas/03-painel-clientes.png) |
+| Todos os onboardings, com filtro por status e progresso. | Clientes cadastrados e a situação do acesso ao portal (convite enviado ou ativo). |
+
+| Serviços e checklists | Itens do checklist |
+|---|---|
+| ![Serviços e seus modelos de checklist](docs/capturas/04-painel-servicos.png) | ![Edição dos itens de um modelo de checklist](docs/capturas/05-painel-checklist.png) |
+| Cada serviço tem um ou mais modelos de checklist. | Cada item define o tipo de etapa (arquivo, formulário, contrato ou tarefa simples), o prazo em dias e se é obrigatório. |
+
+| Formulários | Editor de formulário |
+|---|---|
+| ![Lista de formulários](docs/capturas/06-painel-formularios.png) | ![Editor de campos com pré-visualização](docs/capturas/07-painel-formulario-editor.png) |
+| Questionários usados como etapas do checklist. | Campos de vários tipos, com pré-visualização de como o cliente verá. |
+
+| Modelo de contrato | Lembretes automáticos |
+|---|---|
+| ![Edição do modelo de contrato com placeholders](docs/capturas/08-painel-contrato.png) | ![Regras de lembrete e histórico de envios](docs/capturas/09-painel-lembretes.png) |
+| Texto com placeholders, preenchidos com os dados do cliente quando o onboarding é criado. | Regras por prazo próximo, prazo vencido ou inatividade, e o histórico de envios. |
+
+**Marca do portal:** nome, logo e cores aplicados ao portal do cliente e
+aos e-mails.
+
+![Marca do portal](docs/capturas/10-painel-marca.png)
+
+### Portal do cliente
+
+O cliente acessa o portal com a identidade visual do prestador e conclui as
+etapas do checklist.
+
+**Checklist:** etapas numeradas com prazo, situação e o progresso geral.
+
+![Portal — checklist do onboarding](docs/capturas/11-portal-checklist.png)
+
+| Assinatura do contrato | Formulário de briefing |
+|---|---|
+| ![Contrato com código de verificação e assinatura eletrônica](docs/capturas/12-portal-contrato.png) | ![Formulário de briefing preenchido pelo cliente](docs/capturas/13-portal-formulario.png) |
+| Contrato preenchido com os dados do cliente, código de verificação (SHA-256) e assinatura eletrônica com aceite. | Formulário montado pelo prestador e respondido pelo cliente. |
 
 ## Como executar localmente
 
@@ -251,7 +307,7 @@ portal-onboarding/
 ├── templates/              # base, contas/, painel/, portal/, emails/
 ├── static/css/app.css      # estilos e variáveis CSS da marca
 ├── tests/                  # pytest (domínio, lembretes, views, permissões)
-└── docs/                   # arquitetura, decisões e diagramas UML
+└── docs/                   # arquitetura, decisões, diagrama UML e capturas de tela
 ```
 
 ## Variáveis de ambiente
@@ -291,15 +347,3 @@ Eles cobrem:
 - o isolamento entre organizações e entre clientes;
 - a idempotência dos lembretes;
 - a imutabilidade dos contratos assinados.
-
-## Observabilidade
-
-| Endpoint | Uso |
-|---|---|
-| `GET /health/live` | Liveness probe: o processo responde. |
-| `GET /health/ready` | Readiness probe: verifica o banco e o broker (503 se algum falhar). |
-| `GET /metrics` | Métricas Prometheus: HTTP e banco (`django_*`) e de negócio (`portal_onboardings{status}`, `portal_tarefas_atrasadas`, `portal_lembretes_enviados`). |
-
-Toda resposta tem o cabeçalho `X-Request-ID`. O mesmo ID aparece nos logs,
-o que permite correlacionar uma requisição de ponta a ponta. Com
-`LOG_FORMAT=json`, os logs saem prontos para o Loki.
