@@ -1,0 +1,36 @@
+[project]
+name = "portal-onboarding"
+version = "0.1.0"
+description = "Portal de onboarding para clientes de serviços (Django)."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/**", ".venv"]
+
+[tool.ruff.lint]
+# E/F: erros; I: imports; D: docstrings obrigatórias; B: bugbear; UP: pyupgrade; DJ: Django
+select = ["E", "F", "I", "D", "B", "UP", "DJ"]
+ignore = ["D105", "D106"]  # métodos mágicos e classes Meta não precisam de docstring
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"config/settings/*.py" = ["F405"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # WhiteNoise avisa que STATIC_ROOT não existe enquanto collectstatic não roda
+    "ignore:No directory at:UserWarning",
+]
+
+[tool.coverage.run]
+source = ["apps", "config"]
+omit = ["*/migrations/*"]
