@@ -38,8 +38,13 @@ centraliza o onboarding:
   ou inatividade do cliente, sem acompanhamento manual.
 
 **Tecnologias:** Python 3.13, Django 5, Celery, HTMX e Bootstrap 5. No ambiente
-conteinerizado: PostgreSQL, Redis, Mailpit e MinIO; observabilidade com
+conteinerizado: PostgreSQL, Redis, Mailpit; observabilidade com
 Prometheus, Grafana e Loki.
+
+**Infraestrutura:** Docker, Docker Compose e Kubernetes (Kustomize, HPA, Ingress),
+com pipeline de CI no GitHub Actions. Veja os passos em
+[Docker Compose](portal-onboarding/README.md#executando-com-docker-compose) e
+[Kubernetes](portal-onboarding/README.md#executando-no-kubernetes).
 
 #### Motivos da escolha
 

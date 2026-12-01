@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: portal
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - mailpit.yaml
+  - migrate-job.yaml
+  - web.yaml
+  - worker.yaml
+  - beat.yaml
+  - ingress.yaml
+  - prometheus.yaml
+  - loki.yaml
+  - promtail.yaml
+  - grafana.yaml
+
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus.yml=observabilidade/prometheus.yml
+  - name: loki-config
+    files:
+      - loki.yml=observabilidade/loki.yml
+  - name: promtail-config
+    files:
+      - promtail.yml=observabilidade/promtail.yml
+  - name: grafana-datasources
+    files:
+      - datasources.yml=observabilidade/datasources.yml
+  - name: grafana-dashboards-provider
+    files:
+      - dashboards.yml=observabilidade/dashboards.yml
+  - name: grafana-dashboards
+    files:
+      - portal.json=observabilidade/portal.json
+
+images:
+  - name: portal-onboarding
+    newName: portal-onboarding
+    newTag: latest

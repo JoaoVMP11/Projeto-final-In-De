@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portal-config
+  namespace: portal
+  labels:
+    app.kubernetes.io/part-of: portal-onboarding
+data:
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DEBUG: "False"
+  ALLOWED_HOSTS: portal.local,localhost,127.0.0.1,portal-web
+  CSRF_TRUSTED_ORIGINS: http://portal.local
+  SITE_URL: http://portal.local
+  CACHE_URL: redis://redis:6379/1
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_TASK_ALWAYS_EAGER: "False"
+  EMAIL_URL: smtp://mailpit:1025
+  DEFAULT_FROM_EMAIL: Portal de Onboarding <nao-responda@portal.local>
+  USE_S3: "False"
+  LOG_FORMAT: json
+  LOG_LEVEL: INFO
+  SESSION_COOKIE_SECURE: "False"
+  CSRF_COOKIE_SECURE: "False"
+  CONVITE_VALIDADE_DIAS: "7"
+  UPLOAD_TAMANHO_MAXIMO_MB: "20"
+  GUNICORN_WORKERS: "1"
+  GUNICORN_THREADS: "8"

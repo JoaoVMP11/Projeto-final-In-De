@@ -92,7 +92,7 @@ preparada para rodar tanto localmente quanto em contêineres.
 | Fila de tarefas | Celery eager | Redis (`redis:7`) com worker e beat separados | `CELERY_BROKER_URL`, `CELERY_TASK_ALWAYS_EAGER=False` |
 | Cache | memória local | Redis | `CACHE_URL` |
 | E-mail | console | Mailpit (`axllent/mailpit`) | `EMAIL_URL=smtp://mailpit:1025` |
-| Arquivos | `media/` | MinIO (`minio/minio`) | `USE_S3=True` + `AWS_*` |
+| Arquivos | `media/` | volume persistente | `USE_S3=True` + `AWS_*` para usar S3 |
 | Estáticos | `runserver` | WhiteNoise (no próprio gunicorn) | `collectstatic` no build |
 | Logs | texto | JSON no stdout (Loki) | `LOG_FORMAT=json` |
 

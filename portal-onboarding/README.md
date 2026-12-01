@@ -14,6 +14,8 @@ Portal em que freelancers e agências (**prestadores**) recebem novos
 - [Funcionalidades](#funcionalidades)
 - [Demonstração](#demonstração)
 - [Como executar localmente](#como-executar-localmente)
+- [Executando com Docker Compose](#executando-com-docker-compose)
+- [Executando no Kubernetes](#executando-no-kubernetes)
 - [Arquitetura](#arquitetura)
 - [Diagrama de arquitetura (UML)](#diagrama-de-arquitetura-uml)
 - [Estrutura de pastas](#estrutura-de-pastas)
@@ -244,6 +246,161 @@ Para sair do ambiente virtual, use `deactivate`.
 
 - **Admin do Django:** fica em `/admin/` e usa o superusuário criado no passo 8.
 
+## Executando com Docker Compose
+
+Sobe a aplicação completa em contêineres: web, worker, beat, PostgreSQL, Redis,
+Mailpit e a stack de observabilidade (Prometheus, Loki, Promtail e Grafana).
+
+### Requisitos
+
+| Requisito | Versão | Como verificar |
+|---|---|---|
+| Docker | 24 ou superior | `docker --version` |
+| Docker Compose | v2 | `docker compose version` |
+
+### Passo a passo
+
+```bash
+cd portal-onboarding
+docker compose up -d --build
+docker compose exec web python manage.py popular_demo
+```
+
+O serviço `migrate` aplica as migrations antes de a aplicação iniciar, e os
+arquivos enviados ficam no volume `media`. Os logins de demonstração são os mesmos da execução local.
+
+| Serviço | URL | Credenciais |
+|---|---|---|
+| Portal | <http://localhost:8000> | logins de demonstração |
+| Mailpit (e-mails enviados) | <http://localhost:8025> | — |
+| Prometheus | <http://localhost:9090> | — |
+| Grafana | <http://localhost:3000> | `admin` / `admin` |
+
+No Grafana, o dashboard **Portal de Onboarding** já vem provisionado, com
+métricas de negócio, métricas HTTP e os logs da aplicação vindos do Loki.
+
+Os valores padrão podem ser trocados por um arquivo `.env` ao lado do
+`docker-compose.yml`, com as variáveis `SECRET_KEY`, `POSTGRES_DB`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD`.
+
+### Comandos úteis
+
+| Objetivo | Comando |
+|---|---|
+| Ver logs da aplicação | `docker compose logs -f web worker beat` |
+| Escalar o worker | `docker compose up -d --scale worker=3` |
+| Forçar a verificação de lembretes | `docker compose exec web python manage.py verificar_lembretes` |
+| Criar administrador | `docker compose exec web python manage.py createsuperuser` |
+| Parar tudo | `docker compose down` |
+| Parar e apagar os volumes | `docker compose down -v` |
+
+### Imagem
+
+O `Dockerfile` usa build em dois estágios sobre `python:3.13-slim`: as
+dependências são instaladas em um virtualenv no primeiro estágio, e a imagem final
+roda como usuário não-root (`uid 10001`) com os estáticos já coletados
+(`collectstatic`). O mesmo contêiner executa web (gunicorn), worker e beat,
+mudando apenas o comando.
+
+## Executando no Kubernetes
+
+Os manifestos ficam em `k8s/` e são aplicados com Kustomize. Todos os recursos
+são criados no namespace `portal`.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `configmap.yaml` / `secret.yaml` | Configuração e segredos (12-factor) |
+| `postgres.yaml` | StatefulSet com volume persistente |
+| `redis.yaml` | Broker e cache |
+| `mailpit.yaml` | Servidor SMTP de testes com interface web |
+| `migrate-job.yaml` | Job que aplica as migrations |
+| `web.yaml` | Deployment (2 réplicas), Service, HPA, PodDisruptionBudget e volume de arquivos |
+| `worker.yaml` | Deployment (2 réplicas) e HPA |
+| `beat.yaml` | Deployment com **1 réplica** (agendador de lembretes) |
+| `ingress.yaml` | Rotas `portal.local`, `mail.portal.local` e `grafana.portal.local` |
+| `prometheus.yaml`, `loki.yaml`, `promtail.yaml`, `grafana.yaml` | Stack de observabilidade |
+| `observabilidade/` | Configurações e dashboard usados pela stack |
+
+### Requisitos
+
+- Um cluster local, como Minikube, kind ou Docker Desktop, com `kubectl`.
+- Ingress NGINX instalado. No Minikube: `minikube addons enable ingress`.
+- metrics-server para o HPA funcionar. No Minikube: `minikube addons enable metrics-server`.
+
+### Passo a passo
+
+**1. Construa a imagem e disponibilize-a ao cluster**
+
+```bash
+cd portal-onboarding
+docker build -t portal-onboarding:latest .
+minikube image load portal-onboarding:latest
+```
+
+No kind, use `kind load docker-image portal-onboarding:latest`. No Docker
+Desktop, o build já basta. Para usar o Docker Hub, publique a imagem e ajuste
+`newName` e `newTag` em `k8s/kustomization.yaml`.
+
+**2. Aplique os manifestos**
+
+```bash
+kubectl apply -k k8s
+kubectl -n portal get pods -w
+```
+
+**3. Carregue os dados de demonstração**
+
+```bash
+kubectl -n portal exec deploy/portal-web -- python manage.py popular_demo
+```
+
+**4. Acesse**
+
+Adicione ao arquivo `hosts` o IP do Ingress (no Minikube, `minikube ip`; no
+Docker Desktop, `127.0.0.1`):
+
+```
+<IP> portal.local mail.portal.local grafana.portal.local
+```
+
+| Serviço | URL |
+|---|---|
+| Portal | <http://portal.local> |
+| Mailpit | <http://mail.portal.local> |
+| Grafana | <http://grafana.portal.local> |
+
+Sem Ingress, use `kubectl -n portal port-forward svc/portal-web 8000:8000`
+e acesse <http://localhost:8000>; nesse caso inclua `localhost:8000` em
+`CSRF_TRUSTED_ORIGINS` como `http://localhost:8000` no `configmap.yaml`.
+
+### Escalabilidade e resiliência
+
+- **web e worker** escalam por CPU com HPA e podem ser escalados na mão:
+  `kubectl -n portal scale deploy/portal-worker --replicas=4`.
+- **beat** deve ter uma única réplica; a estratégia `Recreate` evita dois
+  agendadores ao mesmo tempo.
+- Os pods da aplicação esperam as migrations terminarem (`initContainer`) antes
+  de iniciar.
+- As probes usam `/health/live` e `/health/ready`, e o rollout é feito sem
+  indisponibilidade (`maxUnavailable: 0`).
+- Os arquivos enviados ficam em um volume persistente compartilhado pelas réplicas
+  do web, o que funciona em cluster de um nó. Em vários nós, use um storage com
+  `ReadWriteMany` ou um S3 (`USE_S3=True`).
+- Os contêineres rodam sem root, sem escalada de privilégios e sem capabilities.
+
+### Produção
+
+Antes de usar fora de um ambiente de estudo, troque os valores de
+`k8s/secret.yaml`, ajuste `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` e `SITE_URL`
+para o domínio real, configure TLS no Ingress e mude `SESSION_COOKIE_SECURE` e
+`CSRF_COOKIE_SECURE` para `"True"` no `configmap.yaml`.
+
+## Integração contínua
+
+O workflow `.github/workflows/ci.yml`, na raiz do repositório, roda lint e testes,
+valida o `docker-compose.yml`, constrói a imagem e renderiza os manifestos do
+Kubernetes a cada push e pull request.
+
 ## Arquitetura
 
 Detalhes em [docs/arquitetura.md](docs/arquitetura.md); decisões de projeto em
@@ -273,7 +430,7 @@ para contêineres, trocadas por variáveis de ambiente:
 | banco | SQLite | `postgres:16` |
 | broker/cache | — | `redis:7` |
 | e-mail | console | `axllent/mailpit` |
-| arquivos | `media/` | `minio/minio` (S3) |
+| arquivos | `media/` | volume `media` |
 
 ## Diagrama de arquitetura (UML)
 
@@ -307,7 +464,12 @@ portal-onboarding/
 ├── templates/              # base, contas/, painel/, portal/, emails/
 ├── static/css/app.css      # estilos e variáveis CSS da marca
 ├── tests/                  # pytest (domínio, lembretes, views, permissões)
-└── docs/                   # arquitetura, decisões, diagrama UML e capturas de tela
+├── docs/                   # arquitetura, decisões, diagrama UML e capturas de tela
+├── docker/observabilidade/ # Prometheus, Loki, Promtail e Grafana do Docker Compose
+├── k8s/                    # manifestos Kubernetes (Kustomize)
+├── Dockerfile
+├── docker-compose.yml
+└── Makefile
 ```
 
 ## Variáveis de ambiente
