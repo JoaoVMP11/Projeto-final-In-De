@@ -1,13 +1,17 @@
 # Projeto Final — Aplicações Conteinerizadas, Escaláveis e Observáveis
 
-Este repositório reúne as aplicações do trabalho final. Cada aplicação será
-empacotada com **Docker**, preparada para escalar com **Kubernetes** e
-monitorada com uma stack de **observabilidade**. O objetivo principal é configurar
-as aplicações em um ambiente de microsserviços, usando de preferência imagens
-do Docker Hub.
+O trabalho final é composto por duas aplicações. Cada uma é empacotada com
+**Docker**, preparada para escalar com **Kubernetes** e monitorada com uma stack
+de **observabilidade**. O objetivo principal é configurar as aplicações em um
+ambiente de microsserviços, usando de preferência imagens do Docker Hub.
 
-Cada aplicação fica em sua própria pasta, com README técnico próprio
-(como executar, arquitetura, variáveis de ambiente e diagramas UML).
+| Projeto | Repositório |
+|---|---|
+| Portal de Onboarding para Clientes de Serviços | este repositório, pasta [`portal-onboarding/`](portal-onboarding/) |
+| BrandPulse: SaaS para monitoramento de marca pessoal | [Joaooh/monitoramento-marca-devops](https://github.com/Joaooh/monitoramento-marca-devops) |
+
+Cada aplicação tem um README técnico próprio (como executar, arquitetura,
+variáveis de ambiente e diagramas UML).
 
 ## Integrantes
 
@@ -61,3 +65,36 @@ com pipeline de CI no GitHub Actions. Veja os passos em
   (acessos web) e a dos lembretes (processamento em background) variam de forma
   independente, o que justifica escalar cada serviço separadamente e monitorar
   métricas de negócio, como tarefas atrasadas e lembretes enviados.
+
+### 2. BrandPulse: SaaS para monitoramento de marca pessoal
+
+🔗 [github.com/Joaooh/monitoramento-marca-devops](https://github.com/Joaooh/monitoramento-marca-devops)
+
+Fundadores, freelancers e criadores de conteúdo dependem da própria reputação,
+mas raramente sabem onde estão sendo citados fora das redes sociais mais
+óbvias. O BrandPulse monitora a marca pessoal:
+
+- **Rastreamento de menções:** busca citações em feeds RSS/Atom reais (blogs,
+  podcasts, newsletters e portais de notícias).
+- **Análise de sentimento:** classifica cada menção como positiva, neutra ou
+  negativa, com pontuação e categoria, sem depender de APIs pagas.
+- **Sugestões de resposta:** gera modelos prontos de mensagem direta, e-mail e
+  orientação de PR para cada menção.
+
+**Tecnologias:** Python 3.12 e FastAPI, com quatro microsserviços
+(`gateway-dashboard`, `collector-service`, `sentiment-service` e
+`response-service`) e PostgreSQL.
+
+**Infraestrutura:** Docker, Docker Compose e Kubernetes (Kustomize, HPA no
+serviço de sentimento, Ingress).
+
+#### Motivos da escolha
+
+- **Problema real:** ferramentas como o Google Alerts deixam passar menções em
+  podcasts, newsletters e blogs menores.
+- **Encaixe natural em microsserviços:** coleta, análise e sugestões são
+  responsabilidades independentes. Isso permite demonstrar isolamento de
+  falhas, comunicação por DNS interno e escalonamento seletivo.
+- **Demonstração confiável:** todo o código é Python, as imagens base vêm do
+  Docker Hub (`python:3.12-slim` e `postgres:16-alpine`) e nada depende de
+  chaves de API externas.
