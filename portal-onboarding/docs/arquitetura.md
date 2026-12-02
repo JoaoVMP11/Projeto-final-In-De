@@ -5,7 +5,7 @@ preparada para rodar tanto localmente quanto em contêineres.
 
 ## Visão geral
 
-![Diagrama de arquitetura (componentes UML)](diagramas/arquitetura.svg)
+![Diagrama de arquitetura (implantação UML)](diagramas/arquitetura.svg)
 
 ## Apps Django
 

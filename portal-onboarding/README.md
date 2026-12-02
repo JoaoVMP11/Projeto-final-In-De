@@ -434,14 +434,20 @@ para contêineres, trocadas por variáveis de ambiente:
 
 ## Diagrama de arquitetura (UML)
 
-O diagrama segue o fluxo da esquerda para a direita. Os usuários fazem
-requisições HTTP que passam pelos middlewares e chegam às interfaces web. As
-interfaces chamam os serviços (regras de negócio), que usam os models. Os
-models persistem os dados na infraestrutura. O Celery e os comandos de
-gerenciamento reutilizam os mesmos serviços.
+O diagrama mostra como a aplicação é implantada no Kubernetes:
 
-Cada recurso de infraestrutura mostra a implementação local e a dos
-contêineres, junto com a variável de ambiente que faz a troca.
+- Prestadores e clientes acessam o portal pelo **Ingress NGINX**, que também
+  expõe o Grafana e o Mailpit.
+- Uma única **imagem Docker** roda os quatro processos da aplicação: **web**
+  (gunicorn), **worker** e **beat** (Celery) e o Job **migrate**. web e
+  worker escalam por HPA, e o beat tem uma única réplica.
+- O web enfileira tarefas no **Redis**, o beat agenda os lembretes e o worker
+  as consome e envia os e-mails pelo **Mailpit**. Todos usam o **PostgreSQL**.
+- O **Prometheus** coleta `/metrics` do web, o **Promtail** envia os logs
+  JSON dos pods ao **Loki**, e o **Grafana** consulta os dois.
+
+No Docker Compose sobem os mesmos serviços e a mesma imagem, sem Ingress
+nem HPA.
 
 ![Diagrama de arquitetura](docs/diagramas/arquitetura.svg)
 
